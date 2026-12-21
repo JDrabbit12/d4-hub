@@ -1,0 +1,33 @@
+/* THEME - change the look of the whole app here (colors, fonts, sizes, roundness).
+   Nothing else needs to be touched for a re-skin. Created by JDrabbit. */
+:root{
+  /* colors */
+  --bg:#120d0d;          /* page background */
+  --panel:#1d1514;       /* cards */
+  --panel2:#271b19;      /* pressed / selected cards */
+  --line:#3a2a26;        /* borders */
+  --text:#ede4dc;        /* main text */
+  --muted:#a8968a;       /* secondary text */
+  --accent:#c2332b;      /* main button / highlights */
+  --accent2:#e0a24a;     /* gold highlights, links, stars */
+  --good:#6fbf73;        /* fresh / ok */
+  --warn-bg:#241810;     /* warning card background */
+  --warn-line:#6b3a1f;   /* warning card border */
+  --warn-text:#f0c9a0;   /* warning text */
+
+  /* shape */
+  --radius:12px;         /* card corners */
+  --radius-sm:10px;      /* buttons / inputs */
+  --radius-pill:999px;   /* tabs */
+
+  /* type */
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-title:var(--font);
+  --size-base:16px;
+  --size-small:13px;
+  --title-spacing:.04em;
+
+  /* layout */
+  --max-width:760px;     /* content width on PC */
+  --gap:8px;
+}

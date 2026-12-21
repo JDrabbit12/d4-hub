@@ -12,91 +12,35 @@
 <meta name="apple-mobile-web-app-title" content="D4 Hub">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<style>
-:root{
-  --bg:#120d0d; --panel:#1d1514; --panel2:#271b19; --line:#3a2a26;
-  --text:#ede4dc; --muted:#a8968a; --accent:#c2332b; --accent2:#e0a24a;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);
-  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 32px)}
-.top{display:flex;align-items:flex-start;justify-content:space-between}
-h1{margin:0 0 2px;font-size:22px;letter-spacing:.04em}
-h1 span{color:var(--accent)}
-.sub{color:var(--muted);font-size:13px;margin-bottom:10px}
-.gear{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;width:40px;height:40px;font-size:18px}
-.search{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
-.search input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--text);
-  border-radius:10px;padding:13px 14px;font-size:16px;outline:none}
-.search input:focus{border-color:var(--accent)}
-.search button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:0 18px;font-size:15px;font-weight:600}
-.search button:disabled{opacity:.5}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
-.chip{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:14px}
-.chip.on{background:var(--panel2);color:var(--accent2);border-color:var(--accent2)}
-.sect{display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;font-size:13px;
-  letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.answer p{margin:0 0 8px}
-.answer ul{margin:4px 0 8px;padding-left:20px}
-.answer li{margin:3px 0}
-.answer strong{color:var(--accent2)}
-.note{color:var(--muted);font-size:13px;margin-top:8px}
-.warn{border-color:#6b3a1f;color:#f0c9a0}
-.loading{display:flex;align-items:center;gap:10px;color:var(--muted)}
-.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 0.8s linear infinite}
-@keyframes s{to{transform:rotate(360deg)}}
-.list{display:flex;flex-direction:column;gap:8px}
-.src{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--text);text-decoration:none}
-.src:active{background:var(--panel2)}
-.src .h{display:flex;gap:8px;align-items:baseline}
-.src .n{color:var(--accent2);font-weight:700;font-size:13px}
-.src b{font-size:15px}
-.src small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
-.src .site{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.tile{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);text-decoration:none;font-size:15px;position:relative}
-.tile small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-.tile:active{background:var(--panel2)}
-.pin{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:18px;padding:2px 4px}
-.pin.on{color:var(--accent2)}
-details{margin-top:14px}
-summary{color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;padding:6px 0}
-.empty{color:var(--muted);font-size:14px;padding:6px 2px}
-.settings{display:none;margin:10px 0}
-.settings.open{display:block}
-.settings label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-.settings input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px;font-size:15px}
-.settings button{margin-top:8px;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;font-weight:600}
-.ver{margin-top:12px;color:var(--accent2);letter-spacing:.04em}
-pre.note{white-space:pre-wrap;word-break:break-word;font-size:12px}
-footer{margin-top:26px;color:var(--muted);font-size:12px;text-align:center}
-</style>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div>
       <h1>DIABLO <span>IV</span> HUB</h1>
-      <div class="sub">Ask once. The answer and sources show up right here.</div>
+      <div class="sub">Ask once. Current-season answers and sources, right here.</div>
     </div>
     <button class="gear" id="gear" aria-label="Settings" type="button">&#9881;</button>
   </div>
+  <div class="badges" id="badges"></div>
 
   <div class="settings card" id="settings">
-    <label for="api">Backend (Worker) URL</label>
+    <label for="api">Backend (Worker) URL, for written answers</label>
     <input id="api" type="url" placeholder="https://d4-hub-api.your-name.workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button type="button" id="saveApi">Save</button>
     <div class="note" id="apiMsg"></div>
+    <label>Index report</label>
+    <pre class="note" id="siteReport"></pre>
   </div>
 
   <form class="search" id="form" autocomplete="off">
-    <input id="q" type="search" enterkeyhint="search" placeholder="e.g. best Spiritborn leveling build, Harlequin Crest stats">
+    <input id="q" type="search" enterkeyhint="search" placeholder="e.g. whirlwind barbarian build, Harlequin Crest drop, Helltide chests">
     <button type="submit" id="go">Ask</button>
   </form>
 
-  <div class="chips" id="chips"></div>
+  <div class="tabs" id="tabs"></div>
 
   <div id="out"></div>
 
@@ -108,209 +52,13 @@ footer{margin-top:26px;color:var(--muted);font-size:12px;text-align:center}
   </details>
 
   <footer>
-    Answers are summarized from the sources shown. Check the source for exact numbers, and note that pages may be from an older season.
+    Answers are summarized from the pages shown. Check the page for exact numbers.
     <div class="ver" id="ver"></div>
   </footer>
 </div>
 
-<script>
-// Paste your Worker URL here to preset it for everyone who opens this copy of the app (optional).
-var DEFAULT_API = "";
-var APP_VERSION = "3.1";
-var CREATOR = "JDrabbit";
-var backendVersion = "";
-function renderVersion(){
-  $("ver").textContent = "Diablo IV Hub v" + APP_VERSION + (backendVersion ? " (backend v" + backendVersion + ")" : "") + " \u00B7 Created by " + CREATOR;
-}
-
-var SOURCES = [
-  {id:"maxroll",   name:"Maxroll",         note:"Builds, planner, guides",  home:"https://maxroll.gg/d4"},
-  {id:"icyveins",  name:"Icy Veins",       note:"Builds & class guides",    home:"https://www.icy-veins.com/d4/"},
-  {id:"mobalytics",name:"Mobalytics",      note:"Builds, tier lists",       home:"https://mobalytics.gg/diablo-4"},
-  {id:"d4builds",  name:"D4Builds",        note:"Build planner",            home:"https://d4builds.gg/"},
-  {id:"wowhead",   name:"Wowhead D4",      note:"Items, uniques, database", home:"https://www.wowhead.com/diablo-4"},
-  {id:"fextralife",name:"Fextralife Wiki", note:"Wiki: items, mechanics",   home:"https://diablo4.wiki.fextralife.com/"},
-  {id:"blizzard",  name:"Blizzard Official",note:"Patch notes, news",       home:"https://news.blizzard.com/en-us/diablo4"},
-  {id:"reddit",    name:"r/diablo4",       note:"Community threads",        home:"https://www.reddit.com/r/diablo4/"}
-];
-var TOPICS = [
-  {k:"a", label:"All sites",     sites:null},
-  {k:"b", label:"Builds",        sites:["maxroll","icyveins","mobalytics"]},
-  {k:"i", label:"Items & drops", sites:["maxroll","wowhead","fextralife","icyveins"]}
-];
-
-function load(key, def){ try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
-function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
-var pins = load("d4hub.pins", ["maxroll","icyveins","reddit"]);
-var topic = load("d4hub.topic", "a");
-var runId = 0;
-var $ = function(id){ return document.getElementById(id); };
-
-function apiBase(){ return String(load("d4hub.api", "") || DEFAULT_API || "").trim().replace(/\/+$/, ""); }
-function isPinned(id){ return pins.indexOf(id) !== -1; }
-function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
-
-// ---- settings ----
-function openSettings(force){
-  var s = $("settings");
-  if(force === true) s.classList.add("open"); else s.classList.toggle("open");
-  $("api").value = apiBase();
-}
-$("gear").onclick = function(){ openSettings(); };
-$("saveApi").onclick = function(){
-  var v = $("api").value.trim();
-  if(v && !/^https:\/\//i.test(v)){ $("apiMsg").textContent = "The URL must start with https://"; return; }
-  save("d4hub.api", v);
-  $("apiMsg").textContent = v ? "Saved." : "Cleared.";
-  if(v) setTimeout(function(){ $("settings").classList.remove("open"); $("apiMsg").textContent = ""; }, 700);
-};
-
-// ---- topic chips ----
-function renderChips(){
-  $("chips").innerHTML = "";
-  TOPICS.forEach(function(t){
-    var b = el("button", "chip" + (t.k === topic ? " on" : ""), t.label);
-    b.type = "button";
-    b.onclick = function(){ topic = t.k; save("d4hub.topic", topic); renderChips(); };
-    $("chips").appendChild(b);
-  });
-}
-function sitesFor(){ for(var i = 0; i < TOPICS.length; i++) if(TOPICS[i].k === topic) return TOPICS[i].sites; return null; }
-
-// ---- answer rendering (small markdown subset, built with textContent so it is safe) ----
-function inline(parent, text){
-  text.split(/(\*\*[^*]+\*\*)/g).forEach(function(part){
-    if(!part) return;
-    if(/^\*\*[^*]+\*\*$/.test(part)) parent.appendChild(el("strong", null, part.slice(2, -2)));
-    else parent.appendChild(document.createTextNode(part));
-  });
-}
-function renderAnswer(text){
-  var box = el("div", "answer");
-  var ul = null;
-  text.split(/\r?\n/).forEach(function(raw){
-    var line = raw.trim();
-    if(!line){ ul = null; return; }
-    var m = line.match(/^(?:[-*\u2022]|\d+[.)])\s+(.*)$/);
-    if(m){
-      if(!ul){ ul = el("ul"); box.appendChild(ul); }
-      var li = el("li"); inline(li, m[1]); ul.appendChild(li);
-    } else {
-      ul = null;
-      var p = el("p"); inline(p, line.replace(/^#+\s*/, "")); box.appendChild(p);
-    }
-  });
-  return box;
-}
-function renderSources(list){
-  var wrap = el("div");
-  wrap.appendChild(el("div", "sect", "Sources"));
-  var l = el("div", "list");
-  list.forEach(function(s){
-    var a = el("a", "src");
-    a.href = s.url; a.target = "_blank"; a.rel = "noopener";
-    var h = el("div", "h");
-    h.appendChild(el("span", "n", "[" + s.n + "]"));
-    h.appendChild(el("b", null, s.title));
-    a.appendChild(h);
-    a.appendChild(el("span", "site", s.site));
-    if(s.snippet) a.appendChild(el("small", null, s.snippet));
-    l.appendChild(a);
-  });
-  wrap.appendChild(l);
-  return wrap;
-}
-function showMsg(text, warn){
-  var out = $("out"); out.innerHTML = "";
-  out.appendChild(el("div", "card" + (warn ? " warn" : ""), text));
-}
-
-// ---- ask ----
-async function ask(q){
-  var base = apiBase();
-  if(!base){
-    openSettings(true);
-    showMsg("Set up the backend first: paste your Worker URL in settings (the gear icon).", true);
-    return;
-  }
-  var my = ++runId;
-  var out = $("out"); out.innerHTML = "";
-  var ld = el("div", "card loading"); ld.appendChild(el("div", "spin")); ld.appendChild(el("span", null, "Searching the D4 sites and reading pages... (10-20 seconds)"));
-  out.appendChild(ld);
-  $("go").disabled = true;
-  try{
-    var r = await fetch(base + "/ask", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({q: q, sites: sitesFor()})
-    });
-    var data = await r.json();
-    if(my !== runId) return;
-    if(!r.ok) throw new Error(data.error || ("HTTP " + r.status));
-    out.innerHTML = "";
-    if(data.v){ backendVersion = data.v; renderVersion(); }
-    if(data.answer){
-      var card = el("div", "card"); card.appendChild(renderAnswer(data.answer));
-      var srcN = data.sources ? data.sources.length : 0;
-      card.appendChild(el("div", "note", "Based on " + srcN + " source" + (srcN === 1 ? "" : "s") + (data.model ? " \u00B7 summarized by " + data.model.split("/").pop() : "") + (data.note ? " \u00B7 " + data.note : "")));
-      out.appendChild(card);
-    } else {
-      out.appendChild(el("div", "card warn", data.note || "No answer found."));
-      if(data.debug && data.debug.length){
-        var dt = el("details"); dt.appendChild(el("summary", null, "Technical details"));
-        dt.appendChild(el("pre", "note", data.debug.join("\n")));
-        out.appendChild(dt);
-      }
-    }
-    if(data.sources && data.sources.length) out.appendChild(renderSources(data.sources));
-  }catch(e){
-    if(my !== runId) return;
-    showMsg("Could not get an answer: " + (e && e.message ? e.message : e) + ". Check the Worker URL in settings.", true);
-  }finally{
-    if(my === runId) $("go").disabled = false;
-  }
-}
-$("form").addEventListener("submit", function(e){
-  e.preventDefault();
-  var q = $("q").value.trim();
-  if(!q) return;
-  $("q").blur();
-  ask(q);
-});
-
-// ---- quick links (pin = shown first) ----
-function renderTiles(){
-  var p = $("pins"); p.innerHTML = "";
-  var pinned = SOURCES.filter(function(s){ return isPinned(s.id); });
-  if(!pinned.length) p.appendChild(el("div", "empty", "Open \"All sites\" and tap \u2606 to pin favorites here."));
-  pinned.forEach(function(s){ p.appendChild(tile(s)); });
-  var all = $("all"); all.innerHTML = "";
-  SOURCES.forEach(function(s){ all.appendChild(tile(s)); });
-}
-function tile(s){
-  var a = el("a", "tile", s.name);
-  a.href = s.home; a.target = "_blank"; a.rel = "noopener";
-  a.appendChild(el("small", null, s.note));
-  var b = el("button", "pin" + (isPinned(s.id) ? " on" : ""), isPinned(s.id) ? "\u2605" : "\u2606");
-  b.type = "button";
-  b.setAttribute("aria-label", "Pin " + s.name);
-  b.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); togglePin(s.id); };
-  a.appendChild(b);
-  return a;
-}
-function togglePin(id){
-  var i = pins.indexOf(id);
-  if(i === -1) pins.push(id); else pins.splice(i, 1);
-  save("d4hub.pins", pins);
-  renderTiles();
-}
-
-renderChips(); renderTiles(); renderVersion();
-if(!apiBase()) showMsg("First-time setup: tap the gear icon and paste your Worker URL (see README for the 5-minute setup).", false);
-
-if("serviceWorker" in navigator){
-  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
-}
-</script>
+<script src="js/config.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
