@@ -69,6 +69,7 @@ summary{color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:up
 .settings label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 .settings input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px;font-size:15px}
 .settings button{margin-top:8px;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;font-weight:600}
+.ver{margin-top:12px;color:var(--accent2);letter-spacing:.04em}
 pre.note{white-space:pre-wrap;word-break:break-word;font-size:12px}
 footer{margin-top:26px;color:var(--muted);font-size:12px;text-align:center}
 </style>
@@ -106,12 +107,21 @@ footer{margin-top:26px;color:var(--muted);font-size:12px;text-align:center}
     <div class="grid" id="all" style="margin-top:8px"></div>
   </details>
 
-  <footer>Answers are summarized from the sources shown. Check the source for exact numbers, and note that pages may be from an older season.</footer>
+  <footer>
+    Answers are summarized from the sources shown. Check the source for exact numbers, and note that pages may be from an older season.
+    <div class="ver" id="ver"></div>
+  </footer>
 </div>
 
 <script>
 // Paste your Worker URL here to preset it for everyone who opens this copy of the app (optional).
 var DEFAULT_API = "";
+var APP_VERSION = "3.1";
+var CREATOR = "JDrabbit";
+var backendVersion = "";
+function renderVersion(){
+  $("ver").textContent = "Diablo IV Hub v" + APP_VERSION + (backendVersion ? " (backend v" + backendVersion + ")" : "") + " \u00B7 Created by " + CREATOR;
+}
 
 var SOURCES = [
   {id:"maxroll",   name:"Maxroll",         note:"Builds, planner, guides",  home:"https://maxroll.gg/d4"},
@@ -238,9 +248,11 @@ async function ask(q){
     if(my !== runId) return;
     if(!r.ok) throw new Error(data.error || ("HTTP " + r.status));
     out.innerHTML = "";
+    if(data.v){ backendVersion = data.v; renderVersion(); }
     if(data.answer){
       var card = el("div", "card"); card.appendChild(renderAnswer(data.answer));
-      if(data.note) card.appendChild(el("div", "note", data.note));
+      var srcN = data.sources ? data.sources.length : 0;
+      card.appendChild(el("div", "note", "Based on " + srcN + " source" + (srcN === 1 ? "" : "s") + (data.model ? " \u00B7 summarized by " + data.model.split("/").pop() : "") + (data.note ? " \u00B7 " + data.note : "")));
       out.appendChild(card);
     } else {
       out.appendChild(el("div", "card warn", data.note || "No answer found."));
@@ -293,7 +305,7 @@ function togglePin(id){
   renderTiles();
 }
 
-renderChips(); renderTiles();
+renderChips(); renderTiles(); renderVersion();
 if(!apiBase()) showMsg("First-time setup: tap the gear icon and paste your Worker URL (see README for the 5-minute setup).", false);
 
 if("serviceWorker" in navigator){
