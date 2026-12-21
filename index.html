@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>D4 Hub</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#120d0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="D4 Hub">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#120d0d; --panel:#1d1514; --panel2:#271b19; --line:#3a2a26;
+  --text:#ede4dc; --muted:#a8968a; --accent:#c2332b; --accent2:#e0a24a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+h1{margin:0 0 2px;font-size:22px;letter-spacing:.04em}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.search{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.search input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:13px 14px;font-size:16px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:0 18px;font-size:15px;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:14px}
+.chip.on{background:var(--panel2);color:var(--accent2);border-color:var(--accent2)}
+.sect{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px;font-size:13px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row a{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:12px 14px;color:var(--text);text-decoration:none;min-width:0}
+.row a b{font-size:16px}
+.row a small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row a:active{background:var(--panel2)}
+.star{width:52px;background:none;border:0;border-left:1px solid var(--line);color:var(--muted);font-size:22px}
+.star.on{color:var(--accent2)}
+.empty{color:var(--muted);font-size:14px;padding:6px 2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);text-decoration:none;font-size:15px}
+.tile small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.tile:active{background:var(--panel2)}
+footer{margin-top:26px;color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DIABLO <span>IV</span> HUB</h1>
+  <div class="sub">Type once, open the answer on any site.</div>
+
+  <form class="search" id="form" autocomplete="off">
+    <input id="q" type="search" enterkeyhint="search" placeholder="e.g. Spiritborn leveling build, Harlequin Crest drop">
+    <button type="submit">Go</button>
+  </form>
+
+  <div class="chips" id="chips"></div>
+
+  <div id="results"></div>
+
+  <div id="pinsWrap">
+    <div class="sect"><span>★ Pinned sites</span></div>
+    <div class="grid" id="pins"></div>
+  </div>
+
+  <div class="sect"><span>All sites</span></div>
+  <div class="grid" id="all"></div>
+
+  <footer>Links open each site's own page. Search uses Google site search, so it works even where a site has no search URL.</footer>
+</div>
+
+<script>
+// ---- Sources. Edit this list to add/remove sites. ----
+// topics: b = builds, i = items/drops, n = news, c = community
+var SOURCES = [
+  {id:"maxroll",  name:"Maxroll",      note:"Builds, planner, guides", home:"https://maxroll.gg/d4",                    site:"maxroll.gg/d4",            t:"bi"},
+  {id:"icyveins", name:"Icy Veins",    note:"Builds & class guides",   home:"https://www.icy-veins.com/d4/",            site:"icy-veins.com/d4",         t:"bi"},
+  {id:"mobalytics",name:"Mobalytics",  note:"Builds, tier lists",      home:"https://mobalytics.gg/diablo-4",           site:"mobalytics.gg/diablo-4",   t:"b"},
+  {id:"d4builds", name:"D4Builds",     note:"Build planner",           home:"https://d4builds.gg/",                     site:"d4builds.gg",              t:"b"},
+  {id:"wowhead",  name:"Wowhead D4",   note:"Items, uniques, database",home:"https://www.wowhead.com/diablo-4",         site:"wowhead.com/diablo-4",     t:"i"},
+  {id:"fextra",   name:"Fextralife Wiki",note:"Wiki: items, mechanics",home:"https://diablo4.wiki.fextralife.com/",     site:"diablo4.wiki.fextralife.com", t:"i"},
+  {id:"blizzard", name:"Blizzard Official",note:"Patch notes, news",   home:"https://news.blizzard.com/en-us/diablo4",  site:"news.blizzard.com/en-us/diablo4", t:"n"},
+  {id:"reddit",   name:"r/diablo4",    note:"Community threads",       home:"https://www.reddit.com/r/diablo4/",        site:"reddit.com/r/diablo4",     t:"c"},
+  {id:"youtube",  name:"YouTube",      note:"Video guides",            home:"https://www.youtube.com/results?search_query=diablo+4", yt:true, t:"c"}
+];
+var TOPICS = [
+  {k:"a", label:"All"},
+  {k:"b", label:"Builds"},
+  {k:"i", label:"Items & drops"}
+];
+
+// ---- State ----
+function load(key, def){ try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+var pins = load("d4hub.pins", ["maxroll","icyveins","reddit"]);
+var topic = load("d4hub.topic", "a");
+
+var $ = function(id){ return document.getElementById(id); };
+
+function searchUrl(s, q){
+  if(s.yt) return "https://www.youtube.com/results?search_query=" + encodeURIComponent("diablo 4 " + q);
+  return "https://www.google.com/search?q=" + encodeURIComponent("site:" + s.site + " " + q);
+}
+function visible(s){ return topic === "a" || s.t.indexOf(topic) !== -1; }
+function isPinned(id){ return pins.indexOf(id) !== -1; }
+
+function renderChips(){
+  $("chips").innerHTML = "";
+  TOPICS.forEach(function(t){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (t.k === topic ? " on" : "");
+    b.textContent = t.label;
+    b.onclick = function(){ topic = t.k; save("d4hub.topic", topic); renderChips(); renderResults(); };
+    $("chips").appendChild(b);
+  });
+}
+
+function renderResults(){
+  var q = $("q").value.trim();
+  var box = $("results");
+  box.innerHTML = "";
+  if(!q) return;
+  var head = document.createElement("div");
+  head.className = "sect";
+  head.innerHTML = "<span></span>";
+  head.firstChild.textContent = "Results for \u201C" + q + "\u201D";
+  box.appendChild(head);
+  var list = document.createElement("div");
+  list.className = "list";
+  var items = SOURCES.filter(visible);
+  // pinned first
+  items.sort(function(a, b){ return (isPinned(b.id) ? 1 : 0) - (isPinned(a.id) ? 1 : 0); });
+  items.forEach(function(s){
+    var row = document.createElement("div");
+    row.className = "row";
+    var a = document.createElement("a");
+    a.href = searchUrl(s, q);
+    a.target = "_blank";
+    a.rel = "noopener";
+    var b = document.createElement("b"); b.textContent = s.name;
+    var sm = document.createElement("small"); sm.textContent = "Search \u201C" + q + "\u201D";
+    a.appendChild(b); a.appendChild(sm);
+    var st = document.createElement("button");
+    st.type = "button";
+    st.className = "star" + (isPinned(s.id) ? " on" : "");
+    st.textContent = isPinned(s.id) ? "\u2605" : "\u2606";
+    st.setAttribute("aria-label", "Pin " + s.name);
+    st.onclick = function(){ togglePin(s.id); };
+    row.appendChild(a); row.appendChild(st);
+    list.appendChild(row);
+  });
+  box.appendChild(list);
+}
+
+function tile(s){
+  var a = document.createElement("a");
+  a.className = "tile";
+  a.href = s.home; a.target = "_blank"; a.rel = "noopener";
+  a.textContent = s.name;
+  var sm = document.createElement("small"); sm.textContent = s.note;
+  a.appendChild(sm);
+  return a;
+}
+
+function renderTiles(){
+  var p = $("pins"); p.innerHTML = "";
+  var pinned = SOURCES.filter(function(s){ return isPinned(s.id); });
+  if(!pinned.length){
+    var e = document.createElement("div"); e.className = "empty";
+    e.textContent = "Search something, then tap \u2606 to pin a site here.";
+    p.appendChild(e);
+  } else pinned.forEach(function(s){ p.appendChild(tile(s)); });
+  var all = $("all"); all.innerHTML = "";
+  SOURCES.forEach(function(s){ all.appendChild(tile(s)); });
+}
+
+function togglePin(id){
+  var i = pins.indexOf(id);
+  if(i === -1) pins.push(id); else pins.splice(i, 1);
+  save("d4hub.pins", pins);
+  renderResults(); renderTiles();
+}
+
+$("form").addEventListener("submit", function(e){ e.preventDefault(); renderResults(); $("q").blur(); });
+$("q").addEventListener("input", renderResults);
+
+renderChips(); renderResults(); renderTiles();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+}
+</script>
+</body>
+</html>

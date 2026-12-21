@@ -1,0 +1,15 @@
+{
+  "name": "Diablo IV Hub",
+  "short_name": "D4 Hub",
+  "description": "Search once, open Diablo IV references on any site.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120d0d",
+  "theme_color": "#120d0d",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
