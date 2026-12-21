@@ -1,5 +1,5 @@
 // Offline shell cache. Bump CACHE when you change files so devices pick up updates.
-var CACHE = "d4hub-v1";
+var CACHE = "d4hub-v2";
 var FILES = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png"];
 
 self.addEventListener("install", function (e) {
